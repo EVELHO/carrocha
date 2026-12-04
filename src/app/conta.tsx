@@ -7,6 +7,7 @@ import { LegalLinks } from '@/components/legal';
 import { Button, Txt, tick } from '@/components/ui';
 import { F, useTheme, Y } from '@/constants/theme';
 import { byId, priceLine } from '@/data/cars';
+import { configured, linkError } from '@/lib/supabase';
 import { useAccount } from '@/state/account';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -29,7 +30,7 @@ function Entrar() {
   const { signUp, signIn, sendReset } = useAccount();
   const [mode, setMode] = useState<Mode>(modo === 'entrar' ? 'entrar' : 'criar');
   const [f, setF] = useState({ nome: '', email: '', pass: '' });
-  const [err, setErr] = useState('');
+  const [err, setErr] = useState(linkError);
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState<'' | 'confirmar' | 'recuperar'>('');
 
@@ -84,6 +85,12 @@ function Entrar() {
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: t.bg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 24, paddingTop: 28, paddingBottom: 40, gap: 16 }}>
         <Txt v="title" style={{ fontSize: 28, lineHeight: 32 }} accessibilityRole="header">{title}</Txt>
+        {!configured && (
+          <View style={[st.warn, { backgroundColor: t.dark ? '#3a2020' : '#fdecea' }]} accessibilityRole="alert">
+            <Txt v="label">As contas ainda não estão disponíveis.</Txt>
+            <Txt v="small">Estamos a terminar a configuração. Entretanto pode usar a escolha rápida e pedir ajuda em Ver carro.</Txt>
+          </View>
+        )}
         {mode === 'criar' && (
           <View style={{ gap: 8, marginBottom: 4 }}>
             {PERKS.map((p) => (
@@ -180,6 +187,7 @@ const st = StyleSheet.create({
   link: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, borderTopWidth: StyleSheet.hairlineWidth * 2, marginTop: 6 },
   remove: { minHeight: 44, justifyContent: 'center' },
+  warn: { borderRadius: 12, padding: 14, gap: 4 },
   danger: { marginTop: 32, paddingTop: 20, borderTopWidth: StyleSheet.hairlineWidth * 2 },
   delBtn: { minHeight: 50, borderRadius: 999, paddingHorizontal: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: '#b71c1c' },
 });

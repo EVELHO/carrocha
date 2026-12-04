@@ -36,12 +36,17 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     AsyncStorage.removeItem(OLD_KEY).catch(() => {});
     if (!configured) return;
-    supabase.auth.getSession().then(({ data }) => { setUser(toUser(data.session)); setReady(true); });
+    // never leave the app waiting on the network: give up after 6 seconds and continue signed out
+    const give = setTimeout(() => setReady(true), 6000);
+    supabase.auth.getSession()
+      .then(({ data }) => setUser(toUser(data.session)))
+      .catch(() => {})
+      .finally(() => { clearTimeout(give); setReady(true); });
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === 'PASSWORD_RECOVERY') setRecovering(true);
       setUser(toUser(session));
     });
-    return () => data.subscription.unsubscribe();
+    return () => { clearTimeout(give); data.subscription.unsubscribe(); };
   }, []);
 
   // load saved cars whenever the signed-in person changes

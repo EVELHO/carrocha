@@ -10,6 +10,18 @@ const key = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? '';
 
 export const configured = !!(url && key);
 
+// An email link that failed (expired or already used) comes back with the error in the address.
+// Read it now, before the router tidies the address bar.
+function readLinkError(): string {
+  if (Platform.OS !== 'web' || typeof window === 'undefined') return '';
+  const q = new URLSearchParams(window.location.hash.replace(/^#/, '') + '&' + window.location.search.replace(/^\?/, ''));
+  const code = q.get('error_code') ?? '';
+  if (!q.get('error') && !code) return '';
+  if (code === 'otp_expired') return 'O link do email já expirou ou já foi usado. Entre com o seu email e palavra-passe, ou peça um link novo.';
+  return 'O link do email não funcionou. Entre com o seu email e palavra-passe, ou peça um link novo.';
+}
+export const linkError = readLinkError();
+
 export const supabase = createClient(configured ? url : 'https://not-configured.supabase.co', configured ? key : 'missing', {
   auth: {
     storage: AsyncStorage,
