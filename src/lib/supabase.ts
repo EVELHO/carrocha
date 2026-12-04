@@ -1,0 +1,38 @@
+import 'react-native-url-polyfill/auto';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { createClient } from '@supabase/supabase-js';
+import { Platform } from 'react-native';
+
+// Set these in .env (local) and in Vercel → Settings → Environment Variables.
+// The anon key is public by design: the database rules in supabase/schema.sql protect the data.
+const url = process.env.EXPO_PUBLIC_SUPABASE_URL ?? '';
+const key = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? '';
+
+export const configured = !!(url && key);
+
+export const supabase = createClient(configured ? url : 'https://not-configured.supabase.co', configured ? key : 'missing', {
+  auth: {
+    storage: AsyncStorage,
+    autoRefreshToken: true,
+    persistSession: true,
+    // web: pick up the session from email confirmation and password reset links
+    detectSessionInUrl: Platform.OS === 'web',
+  },
+});
+
+// Where links in auth emails send people back to.
+export const siteUrl = () =>
+  Platform.OS === 'web' && typeof window !== 'undefined' ? window.location.origin : process.env.EXPO_PUBLIC_SITE_URL ?? '';
+
+// Supabase error → plain Portuguese for the person using the app.
+export function ptError(e: { message?: string; status?: number; code?: string } | null | undefined): string {
+  const m = (e?.message ?? '').toLowerCase();
+  if (!configured) return 'O serviço ainda não está ligado. Tente mais tarde.';
+  if (m.includes('invalid login')) return 'Email ou palavra-passe errados.';
+  if (m.includes('already registered') || m.includes('already been registered')) return 'Já existe uma conta com este email. Toque em "Já tenho conta".';
+  if (m.includes('email not confirmed')) return 'Ainda não confirmou o email. Abra a mensagem que lhe enviámos e toque no link.';
+  if (m.includes('password') && (m.includes('weak') || m.includes('at least'))) return 'Palavra-passe demasiado fraca. Use pelo menos 8 caracteres, com letras e números.';
+  if (m.includes('rate limit') || e?.status === 429) return 'Demasiadas tentativas. Espere um minuto e tente outra vez.';
+  if (m.includes('network') || m.includes('fetch')) return 'Sem ligação à internet. Verifique a ligação e tente outra vez.';
+  return 'Algo correu mal do nosso lado. Tente outra vez daqui a pouco.';
+}

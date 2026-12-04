@@ -4,6 +4,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Gate } from '@/components/gate';
 import { Button, Note, ScoreBars, Txt, tick } from '@/components/ui';
+import { BUSINESS } from '@/constants/business';
 import { F, useTheme, Y } from '@/constants/theme';
 import { byId, note, priceLine, score, strengths, type Car } from '@/data/cars';
 import { DOWN, SERVICES, TERMS, euros, monthly, refPrice } from '@/data/money';
@@ -101,8 +102,8 @@ function Loan({ car }: { car: Car }) {
       <Seg options={TERMS} value={n} onChange={setN} label={(m) => `${m / 12} anos`} />
 
       <Txt v="small" color={t.soft} style={{ marginTop: 12 }}>Financia {euros(amount)}. Simulação indicativa: a taxa real depende da proposta.</Txt>
-      <Button label="Pedir propostas de crédito" kind="outline" style={{ marginTop: 14 }}
-        onPress={() => router.push({ pathname: '/credito', params: { id: car.id, valor: String(Math.round(amount)), meses: String(n) } })} />
+      {!!BUSINESS.intermediarioCredito && <Button label="Pedir propostas de crédito" kind="outline" style={{ marginTop: 14 }}
+        onPress={() => router.push({ pathname: '/credito', params: { id: car.id, valor: String(Math.round(amount)), meses: String(n) } })} />}
     </View>
   );
 }

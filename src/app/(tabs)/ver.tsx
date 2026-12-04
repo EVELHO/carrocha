@@ -3,7 +3,10 @@ import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Button, Txt, tick } from '@/components/ui';
+import { LegalLinks } from '@/components/legal';
+import { Button, Check, Txt, tick } from '@/components/ui';
+import { supabase, ptError } from '@/lib/supabase';
+import { useAccount } from '@/state/account';
 import { ASPHALT, F, useTheme, Y } from '@/constants/theme';
 import { P } from '@/data/cars';
 import { SERVICES, service } from '@/data/money';
@@ -26,18 +29,34 @@ export default function Ver() {
   const [f, setF] = useState({ nome: '', tel: '', link: '', dia: '', notas: '' });
   const [bad, setBad] = useState<string[]>([]);
   const [done, setDone] = useState('');
+  const [ok, setOk] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [sendErr, setSendErr] = useState('');
+  const { user } = useAccount();
 
   const sv = service(draft.servico);
   const remote = sv.id === 'anuncio';
-  const submit = () => {
+  const submit = async () => {
+    if (busy) return;
     const miss: string[] = [];
     if (!f.nome.trim()) miss.push('o nome');
     if (f.tel.replace(/\D/g, '').length < 9) miss.push('um telemóvel válido');
     if (!draft.carro.trim()) miss.push('o carro');
     if (remote && !f.link.trim()) miss.push('o link do anúncio');
     if (!remote && !draft.distrito) miss.push('o distrito');
+    if (!ok) miss.push('a autorização para o contactarmos');
     setBad(miss);
     if (miss.length) return;
+    const prioridades = st.order.map((k) => `${P[k].l} ${Math.round(st.w[k] ?? 0)}%`).join(', ');
+    setBusy(true); setSendErr('');
+    const { error } = await supabase.from('service_requests').insert({
+      servico: sv.id, preco: sv.preco, nome: f.nome.trim(), telemovel: f.tel.trim(), email: user?.email ?? null,
+      carro: draft.carro.trim(), link: f.link.trim() || null, distrito: remote ? null : draft.distrito || null,
+      dia: remote ? null : f.dia.trim() || null, notas: f.notas.trim() || null, prioridades, consentimento: true,
+    });
+    setBusy(false);
+    if (error) { setSendErr(ptError(error)); return; }
+    tick();
     setDone([
       `Pedido: ${sv.nome} (${sv.preco} €)`,
       `Nome: ${f.nome.trim()}`,
@@ -47,7 +66,7 @@ export default function Ver() {
       draft.distrito && `Distrito: ${draft.distrito}`,
       !remote && `Dia: ${f.dia.trim() || 'a combinar'}`,
       f.notas.trim() && `Notas: ${f.notas.trim()}`,
-      `Prioridades: ${st.order.map((k) => `${P[k].l} ${Math.round(st.w[k] ?? 0)}%`).join(', ')}`,
+      `Prioridades: ${prioridades}`,
     ].filter(Boolean).join('\n'));
   };
 
@@ -101,40 +120,44 @@ export default function Ver() {
         <View style={st_.card}>
           {done ? (
             <View style={{ gap: 14 }}>
-              <Text style={{ fontFamily: F.display, fontSize: 22, color: ASPHALT }}>Pedido pronto</Text>
-              <Text style={st_.small}>Protótipo: o pedido ainda não é enviado. Este é o resumo que a equipa receberia.</Text>
+              <Text style={{ fontFamily: F.display, fontSize: 22, color: ASPHALT }} accessibilityRole="header">Pedido enviado</Text>
+              <Text style={{ fontFamily: F.r, fontSize: 16, lineHeight: 23, color: ASPHALT }}>Ligamos-lhe nas próximas 24 horas úteis para combinar. Este é o resumo do seu pedido:</Text>
               <View style={{ backgroundColor: '#f3f2ee', borderRadius: 10, padding: 14 }}>
                 <Text style={{ fontFamily: F.r, fontSize: 15, lineHeight: 22, color: ASPHALT }}>{done}</Text>
               </View>
-              <Button label="Partilhar pedido" kind="yellow" onPress={() => Share.share({ message: done }).catch(() => {})} />
-              <Pressable onPress={() => setDone('')} style={[st_.outline]} accessibilityRole="button">
-                <Text style={{ fontFamily: F.sb, fontSize: 16, color: ASPHALT }}>Alterar pedido</Text>
+              <Button label="Partilhar resumo" kind="yellow" onPress={() => Share.share({ message: done }).catch(() => {})} />
+              <Pressable onPress={() => { setDone(''); setOk(false); setF({ nome: f.nome, tel: f.tel, link: '', dia: '', notas: '' }); setDraft({ carro: '' }); }} style={[st_.outline]} accessibilityRole="button">
+                <Text style={{ fontFamily: F.sb, fontSize: 16, color: ASPHALT }}>Fazer outro pedido</Text>
               </Pressable>
             </View>
           ) : (
             <View style={{ gap: 16 }}>
-              {field('Nome', 'nome', { autoComplete: 'name', textContentType: 'name' })}
-              {field('Telemóvel', 'tel', { keyboardType: 'phone-pad', autoComplete: 'tel', textContentType: 'telephoneNumber', placeholder: '912 345 678' })}
+              {field('Nome', 'nome', { autoComplete: 'name', textContentType: 'name', maxLength: 120 })}
+              {field('Telemóvel', 'tel', { keyboardType: 'phone-pad', autoComplete: 'tel', textContentType: 'telephoneNumber', placeholder: '912 345 678', maxLength: 20 })}
               <View style={{ gap: 6 }}>
                 <Text style={[st_.label, { color: ASPHALT }]}>Que carro quer ver</Text>
-                <TextInput value={draft.carro} onChangeText={(v) => setDraft({ carro: v })} placeholder="Ex.: Toyota Yaris Hybrid de 2021" placeholderTextColor="#8a8d94" style={st_.input} />
+                <TextInput value={draft.carro} onChangeText={(v) => setDraft({ carro: v })} maxLength={200} placeholder="Ex.: Toyota Yaris Hybrid de 2021" placeholderTextColor="#8a8d94" style={st_.input} />
               </View>
-              {field('Link do anúncio', 'link', { keyboardType: 'url', autoCapitalize: 'none', placeholder: 'https://' }, !remote)}
+              {field('Link do anúncio', 'link', { keyboardType: 'url', autoCapitalize: 'none', placeholder: 'https://', maxLength: 600 }, !remote)}
               {!remote && <View style={{ gap: 6 }}>
                 <Text style={[st_.label, { color: ASPHALT }]}>Distrito</Text>
                 <Pressable onPress={() => router.push('/distrito')} accessibilityRole="button" accessibilityLabel={`Distrito: ${draft.distrito || 'escolher'}`} style={[st_.input, { justifyContent: 'center' }]}>
                   <Text style={{ fontFamily: F.r, fontSize: 16, color: draft.distrito ? ASPHALT : '#8a8d94' }}>{draft.distrito || 'Escolher'}</Text>
                 </Pressable>
               </View>}
-              {!remote && field('Dia que prefere', 'dia', { placeholder: 'Ex.: sábado de manhã' }, true)}
-              {field('Mais alguma coisa', 'notas', { multiline: true, placeholder: 'Ex.: é um particular, só pode ao fim de semana', style: [st_.input, { minHeight: 88, textAlignVertical: 'top', paddingTop: 12 }] }, true)}
+              {!remote && field('Dia que prefere', 'dia', { placeholder: 'Ex.: sábado de manhã', maxLength: 120 }, true)}
+              {field('Mais alguma coisa', 'notas', { multiline: true, maxLength: 2000, placeholder: 'Ex.: é um particular, só pode ao fim de semana', style: [st_.input, { minHeight: 88, textAlignVertical: 'top', paddingTop: 12 }] }, true)}
               {bad.length ? <Text accessibilityRole="alert" style={{ fontFamily: F.sb, fontSize: 15, color: '#b71c1c' }}>Falta preencher {bad.join(', ')}.</Text> : null}
-              <Button label={`Fazer o pedido (${sv.preco} €)`} kind="yellow" onPress={submit} />
+              <Check on={ok} onPress={() => setOk(!ok)} dark>
+                <Text style={st_.small}>Aceito que usem estes dados para me contactarem sobre este pedido, como explica a Política de Privacidade.</Text>
+              </Check>
+              {sendErr ? <Text accessibilityRole="alert" style={{ fontFamily: F.sb, fontSize: 15, color: '#b71c1c' }}>{sendErr}</Text> : null}
+              <Button label={busy ? 'A enviar…' : `Fazer o pedido (${sv.preco} €)`} kind="yellow" onPress={submit} />
               <Text style={st_.small}>Não paga nada agora. Pagamento por MB WAY depois de confirmarmos consigo.</Text>
-              <Text style={st_.small}>Protótipo: este formulário ainda não envia o pedido.</Text>
             </View>
           )}
         </View>
+        <LegalLinks color="#c9cbd0" style={{ marginTop: 18 }} />
       </ScrollView>
     </KeyboardAvoidingView>
   );

@@ -2,6 +2,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Gate } from '@/components/gate';
+import { LegalLinks } from '@/components/legal';
 import { Txt } from '@/components/ui';
 import { useTheme, Y } from '@/constants/theme';
 import { TIPS } from '@/data/cars';
@@ -28,6 +29,7 @@ export default function Guia() {
         </View>
       ))}
       {!user && <Gate style={{ marginTop: 8 }} title={`Leia os outros ${TIPS.length - FREE} conselhos`} />}
+      <LegalLinks style={{ marginTop: 28 }} />
     </ScrollView>
   );
 }

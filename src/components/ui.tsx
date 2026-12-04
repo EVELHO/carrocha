@@ -92,5 +92,21 @@ export const s = StyleSheet.create({
   barRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   track: { flex: 1, height: 10, borderRadius: 5, overflow: 'hidden' },
   note: { borderRadius: 10, paddingVertical: 10, paddingHorizontal: 12 },
+  check: { flexDirection: 'row', gap: 12, alignItems: 'flex-start', minHeight: 44, paddingVertical: 4 },
+  box: { width: 24, height: 24, borderRadius: 6, borderWidth: 2, alignItems: 'center', justifyContent: 'center', marginTop: 1 },
   btn: { minHeight: 50, borderRadius: 999, paddingHorizontal: 22, alignItems: 'center', justifyContent: 'center', borderWidth: 2 },
 });
+
+// Required-consent checkbox for forms that collect personal data.
+export function Check({ on, onPress, children, dark }: { on: boolean; onPress: () => void; children: React.ReactNode; dark?: boolean }) {
+  const t = useTheme();
+  const ink = dark ? '#1b1d22' : t.ink;
+  return (
+    <Pressable onPress={() => { tick(); onPress(); }} accessibilityRole="checkbox" accessibilityState={{ checked: on }} style={s.check}>
+      <View style={[s.box, { borderColor: ink }, on && { backgroundColor: '#ffcc00', borderColor: '#1b1d22' }]}>
+        {on ? <Text style={{ fontFamily: F.xb, fontSize: 14, color: '#1b1d22', lineHeight: 16 }}>✓</Text> : null}
+      </View>
+      <View style={{ flex: 1 }}>{children}</View>
+    </Pressable>
+  );
+}

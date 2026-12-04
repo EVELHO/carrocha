@@ -8,7 +8,6 @@
     "scheme": "quecarro",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon",
       "bundleIdentifier": "pt.quecarro.app"
     },
     "android": {
@@ -38,7 +37,7 @@
         {
           "backgroundColor": "#FFCC00",
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 76
+          "imageWidth": 120
         }
       ]
     ],
