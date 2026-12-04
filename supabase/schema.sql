@@ -1,4 +1,4 @@
--- Que carro? database. Run once in Supabase → SQL Editor.
+-- Que carro? database. Run in Supabase → SQL Editor (safe to run again).
 -- Rules: people can only read and change their own saved cars.
 -- Requests (service and loan) can be sent by anyone, but nobody can read them through the app:
 -- your team reads them in Supabase → Table Editor.
@@ -11,8 +11,11 @@ create table if not exists public.saved_cars (
   primary key (user_id, car_id)
 );
 alter table public.saved_cars enable row level security;
+drop policy if exists "read own saved" on public.saved_cars;
 create policy "read own saved" on public.saved_cars for select to authenticated using (user_id = auth.uid());
+drop policy if exists "add own saved" on public.saved_cars;
 create policy "add own saved" on public.saved_cars for insert to authenticated with check (user_id = auth.uid());
+drop policy if exists "remove own saved" on public.saved_cars;
 create policy "remove own saved" on public.saved_cars for delete to authenticated using (user_id = auth.uid());
 
 -- Requests for paid help --------------------------------------------------
@@ -35,6 +38,7 @@ create table if not exists public.service_requests (
   estado text not null default 'novo' check (estado in ('novo', 'contactado', 'marcado', 'feito', 'cancelado'))
 );
 alter table public.service_requests enable row level security;
+drop policy if exists "anyone can send" on public.service_requests;
 create policy "anyone can send" on public.service_requests for insert to anon, authenticated
   with check (user_id is null or user_id = auth.uid());
 
@@ -56,6 +60,7 @@ create table if not exists public.loan_requests (
   estado text not null default 'novo' check (estado in ('novo', 'enviado', 'aprovado', 'recusado', 'cancelado'))
 );
 alter table public.loan_requests enable row level security;
+drop policy if exists "anyone can send" on public.loan_requests;
 create policy "anyone can send" on public.loan_requests for insert to anon, authenticated
   with check (user_id is null or user_id = auth.uid());
 
