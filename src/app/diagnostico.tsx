@@ -4,13 +4,14 @@ import { ScrollView, View } from 'react-native';
 
 import { Txt } from '@/components/ui';
 import { useTheme } from '@/constants/theme';
-import { configured, key, siteUrl, url } from '@/lib/supabase';
+import { configured, key, secretKey, siteUrl, url } from '@/lib/supabase';
 
 // Open /diagnostico on the live site to see why accounts fail. Shows no secrets.
 type Row = { label: string; ok: boolean | null; detail: string; fix?: string };
 
 async function run(): Promise<Row[]> {
   const rows: Row[] = [];
+  if (secretKey) return [{ label: 'Tipo de chave', ok: false, detail: 'Pôs a chave secreta no Vercel. A app não a usa.', fix: 'No Supabase, apague esta chave secreta (ficou exposta). No Vercel, ponha em EXPO_PUBLIC_SUPABASE_ANON_KEY a chave publishable (sb_publishable_…) ou anon public, e faça Redeploy.' }];
   const keyKind = key.startsWith('sb_publishable_') ? 'publishable' : key.startsWith('sb_secret_') ? 'secret' : key.split('.').length === 3 ? 'anon (JWT)' : key ? 'desconhecido' : 'vazio';
   rows.push({ label: 'Variáveis no site', ok: configured, detail: configured ? `URL ${url}, chave ${keyKind}` : `URL: ${url ? 'sim' : 'falta'}, chave: ${key ? 'sim' : 'falta'}`,
     fix: configured ? undefined : 'Vercel → Settings → Environment Variables: EXPO_PUBLIC_SUPABASE_URL e EXPO_PUBLIC_SUPABASE_ANON_KEY (Production e Preview). Depois Deployments → Redeploy.' });

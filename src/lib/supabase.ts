@@ -10,8 +10,11 @@ const clean = (v: string | undefined) => (v ?? '').trim().replace(/^['"]|['"]$/g
 const rawUrl = clean(process.env.EXPO_PUBLIC_SUPABASE_URL);
 export const url = rawUrl ? (/^https?:\/\//.test(rawUrl) ? rawUrl : `https://${rawUrl}`).replace(/\/(rest|auth)\/v1.*$/, '').replace(/\/+$/, '') : '';
 export const key = clean(process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY);
+// A secret / service_role key must never reach the browser: refuse to use it.
+const jwtRole = (k: string) => { try { return JSON.parse(atob(k.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).role; } catch { return ''; } };
+export const secretKey = key.startsWith('sb_secret_') || (key.split('.').length === 3 && jwtRole(key) === 'service_role');
 
-export const configured = !!(url && key);
+export const configured = !!(url && key) && !secretKey;
 
 // An email link that failed (expired or already used) comes back with the error in the address.
 // Read it now, before the router tidies the address bar.
