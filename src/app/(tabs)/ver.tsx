@@ -3,9 +3,10 @@ import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Button, Txt } from '@/components/ui';
+import { Button, Txt, tick } from '@/components/ui';
 import { ASPHALT, F, useTheme, Y } from '@/constants/theme';
 import { P } from '@/data/cars';
+import { SERVICES, service } from '@/data/money';
 import { usePrefs } from '@/state/prefs';
 
 const CHECKS = [
@@ -16,7 +17,7 @@ const CHECKS = [
   'Inspeção periódica em dia e histórico de revisões',
   'Quilómetros coerentes com o historial',
 ];
-const STEPS = ['Envie o pedido com o carro e onde está.', 'Combinamos consigo o dia e a hora.', 'Vamos juntos ver o carro e dizemos-lhe o que encontrámos.'];
+const STEPS = ['Escolha o tipo de ajuda e diga-nos que carro é.', 'Ligamos-lhe para combinar. Só paga depois de confirmarmos o dia.', 'Vemos o carro e entregamos-lhe um relatório com o que encontrámos.'];
 
 export default function Ver() {
   const t = useTheme();
@@ -26,22 +27,25 @@ export default function Ver() {
   const [bad, setBad] = useState<string[]>([]);
   const [done, setDone] = useState('');
 
+  const sv = service(draft.servico);
+  const remote = sv.id === 'anuncio';
   const submit = () => {
     const miss: string[] = [];
     if (!f.nome.trim()) miss.push('o nome');
     if (f.tel.replace(/\D/g, '').length < 9) miss.push('um telemóvel válido');
     if (!draft.carro.trim()) miss.push('o carro');
-    if (!draft.distrito) miss.push('o distrito');
+    if (remote && !f.link.trim()) miss.push('o link do anúncio');
+    if (!remote && !draft.distrito) miss.push('o distrito');
     setBad(miss);
     if (miss.length) return;
     setDone([
-      'Pedido para ver um carro',
+      `Pedido: ${sv.nome} (${sv.preco} €)`,
       `Nome: ${f.nome.trim()}`,
       `Telemóvel: ${f.tel.trim()}`,
       `Carro: ${draft.carro.trim()}`,
       f.link.trim() && `Anúncio: ${f.link.trim()}`,
-      `Distrito: ${draft.distrito}`,
-      `Dia: ${f.dia.trim() || 'a combinar'}`,
+      draft.distrito && `Distrito: ${draft.distrito}`,
+      !remote && `Dia: ${f.dia.trim() || 'a combinar'}`,
       f.notas.trim() && `Notas: ${f.notas.trim()}`,
       `Prioridades: ${st.order.map((k) => `${P[k].l} ${Math.round(st.w[k] ?? 0)}%`).join(', ')}`,
     ].filter(Boolean).join('\n'));
@@ -76,6 +80,24 @@ export default function Ver() {
           </View>
         ))}
 
+        <Txt v="h3" color="#eceae4" style={{ marginTop: 18, marginBottom: 10 }}>Que ajuda quer</Txt>
+        <View style={{ gap: 10 }} accessibilityRole="radiogroup">
+          {SERVICES.map((s) => {
+            const on = s.id === sv.id;
+            return (
+              <Pressable key={s.id} onPress={() => { tick(); setDraft({ servico: s.id }); }} accessibilityRole="radio" accessibilityState={{ checked: on }}
+                style={({ pressed }) => [st_.svc, on && st_.svcOn, { opacity: pressed ? 0.85 : 1 }]}>
+                <View style={[st_.radio, on && { borderColor: ASPHALT }]}>{on ? <View style={st_.radioDot} /> : null}</View>
+                <View style={{ flex: 1 }}>
+                  <Text style={[st_.svcName, on && { color: ASPHALT }]}>{s.nome}</Text>
+                  <Text style={[st_.svcDesc, on && { color: '#3d3510' }]}>{s.desc}</Text>
+                </View>
+                <Text style={[st_.svcPrice, on && { color: ASPHALT }]}>{s.preco} €</Text>
+              </Pressable>
+            );
+          })}
+        </View>
+
         <View style={st_.card}>
           {done ? (
             <View style={{ gap: 14 }}>
@@ -97,17 +119,18 @@ export default function Ver() {
                 <Text style={[st_.label, { color: ASPHALT }]}>Que carro quer ver</Text>
                 <TextInput value={draft.carro} onChangeText={(v) => setDraft({ carro: v })} placeholder="Ex.: Toyota Yaris Hybrid de 2021" placeholderTextColor="#8a8d94" style={st_.input} />
               </View>
-              {field('Link do anúncio', 'link', { keyboardType: 'url', autoCapitalize: 'none', placeholder: 'https://' }, true)}
-              <View style={{ gap: 6 }}>
+              {field('Link do anúncio', 'link', { keyboardType: 'url', autoCapitalize: 'none', placeholder: 'https://' }, !remote)}
+              {!remote && <View style={{ gap: 6 }}>
                 <Text style={[st_.label, { color: ASPHALT }]}>Distrito</Text>
                 <Pressable onPress={() => router.push('/distrito')} accessibilityRole="button" accessibilityLabel={`Distrito: ${draft.distrito || 'escolher'}`} style={[st_.input, { justifyContent: 'center' }]}>
                   <Text style={{ fontFamily: F.r, fontSize: 16, color: draft.distrito ? ASPHALT : '#8a8d94' }}>{draft.distrito || 'Escolher'}</Text>
                 </Pressable>
-              </View>
-              {field('Dia que prefere', 'dia', { placeholder: 'Ex.: sábado de manhã' }, true)}
+              </View>}
+              {!remote && field('Dia que prefere', 'dia', { placeholder: 'Ex.: sábado de manhã' }, true)}
               {field('Mais alguma coisa', 'notas', { multiline: true, placeholder: 'Ex.: é um particular, só pode ao fim de semana', style: [st_.input, { minHeight: 88, textAlignVertical: 'top', paddingTop: 12 }] }, true)}
               {bad.length ? <Text accessibilityRole="alert" style={{ fontFamily: F.sb, fontSize: 15, color: '#b71c1c' }}>Falta preencher {bad.join(', ')}.</Text> : null}
-              <Button label="Pedir para ver o carro" kind="yellow" onPress={submit} />
+              <Button label={`Fazer o pedido (${sv.preco} €)`} kind="yellow" onPress={submit} />
+              <Text style={st_.small}>Não paga nada agora. Pagamento por MB WAY depois de confirmarmos consigo.</Text>
               <Text style={st_.small}>Protótipo: este formulário ainda não envia o pedido.</Text>
             </View>
           )}
@@ -118,6 +141,13 @@ export default function Ver() {
 }
 
 const st_ = StyleSheet.create({
+  svc: { flexDirection: 'row', gap: 12, alignItems: 'flex-start', borderWidth: 2, borderColor: '#3a3d44', borderRadius: 14, padding: 14 },
+  svcOn: { backgroundColor: Y, borderColor: Y },
+  radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: '#8a8d94', alignItems: 'center', justifyContent: 'center', marginTop: 1 },
+  radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: ASPHALT },
+  svcName: { fontFamily: F.b, fontSize: 16, color: '#fff' },
+  svcDesc: { fontFamily: F.r, fontSize: 14, lineHeight: 19, color: '#b9bbc0', marginTop: 3 },
+  svcPrice: { fontFamily: F.display, fontSize: 20, color: Y },
   card: { backgroundColor: '#fff', borderRadius: 18, padding: 20, marginTop: 22 },
   label: { fontFamily: F.sb, fontSize: 15 },
   input: { minHeight: 50, borderWidth: 1.5, borderColor: '#c9c7c0', borderRadius: 12, paddingHorizontal: 14, fontFamily: F.r, fontSize: 16, color: ASPHALT, backgroundColor: '#fff' },

@@ -1,18 +1,24 @@
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Gate } from '@/components/gate';
 import { Txt } from '@/components/ui';
 import { useTheme, Y } from '@/constants/theme';
 import { TIPS } from '@/data/cars';
+import { useAccount } from '@/state/account';
+
+const FREE = 3;
 
 export default function Guia() {
   const t = useTheme();
   const insets = useSafeAreaInsets();
+  const { user } = useAccount();
+  const tips = user ? TIPS : TIPS.slice(0, FREE);
   return (
     <ScrollView style={{ backgroundColor: t.bg }} contentContainerStyle={{ paddingTop: insets.top + 20, paddingHorizontal: 20, paddingBottom: 40 }}>
       <Txt v="title">Antes de escolher, saiba isto</Txt>
       <Txt color={t.soft} style={{ marginTop: 10, marginBottom: 12 }}>Conselhos de quem vê carros todos os dias, para não se arrepender depois da compra.</Txt>
-      {TIPS.map(([h, p]) => (
+      {tips.map(([h, p]) => (
         <View key={h} style={[st_.tip, { borderTopColor: t.line }]}>
           <View style={st_.mark} />
           <View style={{ flex: 1 }}>
@@ -21,6 +27,7 @@ export default function Guia() {
           </View>
         </View>
       ))}
+      {!user && <Gate style={{ marginTop: 8 }} title={`Leia os outros ${TIPS.length - FREE} conselhos`} />}
     </ScrollView>
   );
 }

@@ -3,16 +3,25 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { GuestFlow } from '@/components/guest-flow';
 import { PriorityStrip } from '@/components/priority-strip';
 import { Chip, Note, ScoreBars, Txt, tick } from '@/components/ui';
 import { F, useTheme } from '@/constants/theme';
 import { BUDGETS, FUELS, K, P, PRESETS, YEARS, eur, note, priceLine, strengths, type Car } from '@/data/cars';
+import { useAccount } from '@/state/account';
 import { MAX, usePrefs } from '@/state/prefs';
 
 export default function Escolher() {
+  const { ready, user } = useAccount();
+  if (!ready) return null;
+  return user ? <Full /> : <GuestFlow />;
+}
+
+function Full() {
   const t = useTheme();
   const insets = useSafeAreaInsets();
   const { st, set, toggle, preset, ranked } = usePrefs();
+  const { user, saved } = useAccount();
   const [all, setAll] = useState(false);
   const u = st.cond === 'usado';
   const shown = all ? ranked : ranked.slice(0, 8);
@@ -24,6 +33,12 @@ export default function Escolher() {
   return (
     <ScrollView style={{ backgroundColor: t.bg }} contentContainerStyle={{ paddingBottom: 40 }}>
       <View style={[st_.band, { backgroundColor: t.band, paddingTop: insets.top + 20 }]}>
+        <View style={st_.me}>
+          <Txt v="label" color={t.bandInk}>Olá, {user!.nome}</Txt>
+          <Pressable onPress={() => router.push('/conta')} accessibilityRole="button" hitSlop={8} style={[st_.meBtn, { borderColor: t.bandInk }]}>
+            <Text style={{ fontFamily: F.b, fontSize: 14, color: t.bandInk }}>{saved.length ? `Guardados (${saved.length})` : 'A minha conta'}</Text>
+          </Pressable>
+        </View>
         <Txt v="title" color={t.bandInk}>O que é mais importante no seu próximo carro?</Txt>
         <Txt color={t.bandSoft} style={{ marginTop: 10 }}>Escolha o que lhe interessa e arraste as divisórias. A lista em baixo muda de ordem à medida que ajusta.</Txt>
 
@@ -120,6 +135,8 @@ function CarRow({ car, rank }: { car: Car & { m: number }; rank: number }) {
 
 const st_ = StyleSheet.create({
   band: { paddingHorizontal: 20, paddingBottom: 24 },
+  me: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 },
+  meBtn: { borderWidth: 2, borderRadius: 999, paddingHorizontal: 14, minHeight: 40, justifyContent: 'center' },
   pad: { paddingHorizontal: 20, paddingTop: 28 },
   seg2: { flexDirection: 'row', alignSelf: 'flex-start', borderWidth: 2, borderRadius: 999, padding: 3, marginTop: 20 },
   seg2Btn: { paddingHorizontal: 26, minHeight: 40, borderRadius: 999, justifyContent: 'center' },

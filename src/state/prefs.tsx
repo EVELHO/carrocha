@@ -17,7 +17,7 @@ const KEY = 'quecarro-prefs-v1';
 export const MAX = 6;
 const MIN = 5;
 
-type Draft = { carro: string; distrito: string };
+type Draft = { carro: string; distrito: string; servico: string };
 
 type Ctx = {
   st: Prefs;
@@ -44,7 +44,7 @@ function normalize(order: PKey[], w: Weights): Weights {
 
 export function PrefsProvider({ children }: { children: ReactNode }) {
   const [st, setSt] = useState<Prefs>(START);
-  const [draft, setDraftState] = useState<Draft>({ carro: '', distrito: '' });
+  const [draft, setDraftState] = useState<Draft>({ carro: '', distrito: '', servico: 'ver' });
   const loaded = useRef(false);
 
   useEffect(() => {

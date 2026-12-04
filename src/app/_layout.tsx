@@ -8,6 +8,7 @@ import { useEffect } from 'react';
 import { useColorScheme } from 'react-native';
 
 import { F } from '@/constants/theme';
+import { AccountProvider } from '@/state/account';
 import { PrefsProvider } from '@/state/prefs';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -24,6 +25,7 @@ export default function RootLayout() {
 
   return (
     <ThemeProvider value={scheme === 'dark' ? DarkTheme : DefaultTheme}>
+      <AccountProvider>
       <PrefsProvider>
         <StatusBar style="auto" />
         <Stack screenOptions={{ headerTitleStyle: { fontFamily: F.b } }}>
@@ -32,12 +34,15 @@ export default function RootLayout() {
             name="carro/[id]"
             options={{ presentation: 'formSheet', headerShown: false, sheetGrabberVisible: true, sheetAllowedDetents: [0.75, 1], sheetCornerRadius: 24 }}
           />
+          <Stack.Screen name="conta" options={{ presentation: 'formSheet', headerShown: false, sheetGrabberVisible: true, sheetAllowedDetents: [0.85, 1], sheetCornerRadius: 24 }} />
+          <Stack.Screen name="credito" options={{ presentation: 'formSheet', headerShown: false, sheetGrabberVisible: true, sheetAllowedDetents: [0.85, 1], sheetCornerRadius: 24 }} />
           <Stack.Screen
             name="distrito"
             options={{ presentation: 'formSheet', title: 'Distrito', sheetGrabberVisible: true, sheetAllowedDetents: [0.6, 1] }}
           />
         </Stack>
       </PrefsProvider>
+      </AccountProvider>
     </ThemeProvider>
   );
 }

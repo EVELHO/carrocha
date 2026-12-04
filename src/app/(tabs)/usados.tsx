@@ -3,9 +3,11 @@ import { useEffect, useRef } from 'react';
 import { Animated, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Gate } from '@/components/gate';
 import { Txt, tick } from '@/components/ui';
 import { F, useTheme, Y } from '@/constants/theme';
 import { AXIS, CATS, NOW, USED, YEARS, fuelColor, type Car, type Fuel } from '@/data/cars';
+import { useAccount } from '@/state/account';
 import { usePrefs } from '@/state/prefs';
 
 const COL = 66; // width of one year
@@ -30,6 +32,7 @@ export default function Usados() {
   const t = useTheme();
   const insets = useSafeAreaInsets();
   const { st, set } = usePrefs();
+  const { user } = useAccount();
   const u = st.cond === 'usado';
   const sx = useRef(new Animated.Value(0)).current;
   const hs = useRef<any>(null);
@@ -52,7 +55,7 @@ export default function Usados() {
     <ScrollView style={{ backgroundColor: t.bg }} contentContainerStyle={{ paddingTop: insets.top + 20, paddingBottom: 40 }}>
       <View style={{ paddingHorizontal: PAD }}>
         <Txt v="title">Boas compras em usados, ano a ano</Txt>
-        <Txt color={t.soft} style={{ marginTop: 10 }}>Cada barra é uma geração de um modelo que recomendamos, do primeiro ao último ano em que foi vendida. Toque num ano para procurar usados dessa data para cá, ou numa barra para ver porquê.</Txt>
+        <Txt color={t.soft} style={{ marginTop: 10 }}>{user ? 'Cada barra é uma geração de um modelo que recomendamos, do primeiro ao último ano em que foi vendida. Toque num ano para procurar usados dessa data para cá, ou numa barra para ver porquê.' : 'Cada barra é uma geração de um modelo que recomendamos, do primeiro ao último ano em que foi vendida. Com a conta grátis vê o nome e o preço de cada um.'}</Txt>
         <View style={st_.legend} accessibilityLabel="Filtrar por combustível">
           {fuels.map((f) => {
             const [bg] = fuelColor(f, t.gas, t.gasText);
@@ -112,17 +115,25 @@ export default function Usados() {
                       const [bg, fg] = fuelColor(c.f, t.gas, t.gasText);
                       const dim = (st.fuel !== 'Todos' && c.f !== st.fuel) || (u && end < st.year);
                       return (
-                        <Pressable key={c.id} onPress={() => router.push({ pathname: '/carro/[id]', params: { id: c.id } })}
-                          accessibilityRole="button" accessibilityLabel={`${c.n}, ${c.yrs}, ${c.f}, ${c.lo} a ${c.hi} mil euros`}
+                        <Pressable key={c.id} onPress={() => (user ? router.push({ pathname: '/carro/[id]', params: { id: c.id } }) : router.push('/conta'))}
+                          accessibilityRole="button" accessibilityLabel={user ? `${c.n}, ${c.yrs}, ${c.f}, ${c.lo} a ${c.hi} mil euros` : `${c.f}, ${c.yrs}. Crie uma conta grátis para ver o modelo`}
                           style={({ pressed }) => [st_.bar, {
                             left: (c.a! - 2013) * COL + 1, width: (end - c.a! + 1) * COL - 4, backgroundColor: bg,
                             opacity: dim ? 0.22 : pressed ? 0.8 : 1,
                             borderTopRightRadius: c.b ? 7 : 0, borderBottomRightRadius: c.b ? 7 : 0,
                           }]}>
-                          <Animated.View style={{ transform: [{ translateX: follow(c) }] }}>
-                            <Text numberOfLines={1} style={{ fontFamily: F.b, fontSize: 14.5, color: fg }}>{c.n}</Text>
-                            <Text numberOfLines={1} style={{ fontFamily: F.r, fontSize: 13, color: fg, opacity: 0.85 }}>{c.lo} a {c.hi}{' '}000{' '}€</Text>
-                          </Animated.View>
+                          {user ? (
+                            <Animated.View style={{ transform: [{ translateX: follow(c) }] }}>
+                              <Text numberOfLines={1} style={{ fontFamily: F.b, fontSize: 14.5, color: fg }}>{c.n}</Text>
+                              <Text numberOfLines={1} style={{ fontFamily: F.r, fontSize: 13, color: fg, opacity: 0.85 }}>{c.lo} a {c.hi}{' '}000{' '}€</Text>
+                            </Animated.View>
+                          ) : (
+                            // guests see the shape of the timeline, not the model names
+                            <View style={{ gap: 6 }}>
+                              <View style={[st_.ghost, { backgroundColor: fg, width: Math.min(120, (end - c.a! + 1) * COL - 30) }]} />
+                              <View style={[st_.ghost, { backgroundColor: fg, width: Math.min(70, (end - c.a! + 1) * COL - 30), opacity: 0.25 }]} />
+                            </View>
+                          )}
                           {!c.b && <View pointerEvents="none" style={[st_.fade, { backgroundColor: t.bg }]} />}
                         </Pressable>
                       );
@@ -134,6 +145,7 @@ export default function Usados() {
           ))}
         </View>
       </Animated.ScrollView>
+      {!user && <Gate style={{ marginHorizontal: PAD, marginTop: 24 }} title={`Veja os ${USED.length} usados que recomendamos e quanto custam`} />}
     </ScrollView>
   );
 }
@@ -148,5 +160,6 @@ const st_ = StyleSheet.create({
   ax: { width: COL, minHeight: 44, justifyContent: 'center', paddingLeft: 6, borderTopLeftRadius: 8, borderTopRightRadius: 8 },
   cat: { paddingTop: 16, paddingBottom: 14, borderBottomWidth: StyleSheet.hairlineWidth * 2 },
   bar: { position: 'absolute', top: 0, height: 52, borderRadius: 7, paddingHorizontal: 11, justifyContent: 'center', overflow: 'hidden' },
+  ghost: { height: 9, borderRadius: 4, opacity: 0.4 },
   fade: { position: 'absolute', right: 0, top: 0, bottom: 0, width: 10, opacity: 0.6 },
 });

@@ -46,7 +46,7 @@ export function PriorityStrip() {
       accessibilityLabel="Peso de cada prioridade">
       {st.order.map((k) => {
         const w = st.w[k] ?? 0;
-        const size = w >= 30 ? 28 : w >= 20 ? 22 : 17;
+        const size = w >= 30 ? 28 : w >= 25 ? 22 : 17;
         return (
           <View key={k} style={[st_.seg, { flexBasis: `${w}%`, backgroundColor: P[k].c }]}>
             {w >= 20 && <Text numberOfLines={1} style={st_.segLabel}>{P[k].l}</Text>}
