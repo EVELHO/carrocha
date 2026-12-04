@@ -1,65 +1,53 @@
-/**
- * Below are the colors that are used in the app. The colors are defined in the light and dark mode.
- * There are many other ways to style your app. For example, [Nativewind](https://www.nativewind.dev/), [Tamagui](https://tamagui.dev/), [unistyles](https://unistyl.es/), etc.
- */
+import { useColorScheme } from 'react-native';
 
-import '@/global.css';
+// Road-marking yellow on asphalt; one paint colour per priority (see data/cars.ts).
+export const Y = '#ffcc00';
+export const ASPHALT = '#1b1d22';
 
-import { Platform } from 'react-native';
+const light = {
+  bg: '#ffffff',
+  ink: ASPHALT,
+  soft: '#5d6069',
+  band: Y,
+  bandInk: ASPHALT,
+  bandSoft: '#4a3f05',
+  line: '#e6e4dd',
+  track: '#efede6',
+  chip: '#fff6cc',
+  tar: ASPHALT,
+  gas: ASPHALT,
+  gasText: '#ffffff',
+  shade: 'rgba(27,29,34,0.05)',
+};
 
-export const Colors = {
-  light: {
-    text: '#000000',
-    background: '#ffffff',
-    backgroundElement: '#F0F0F3',
-    backgroundSelected: '#E0E1E6',
-    textSecondary: '#60646C',
-  },
-  dark: {
-    text: '#ffffff',
-    background: '#000000',
-    backgroundElement: '#212225',
-    backgroundSelected: '#2E3135',
-    textSecondary: '#B0B4BA',
-  },
-} as const;
+const dark: typeof light = {
+  bg: '#15171b',
+  ink: '#eceae4',
+  soft: '#a3a6ad',
+  band: '#24262b',
+  bandInk: '#ffd84a',
+  bandSoft: '#c9c3ad',
+  line: '#2c2f35',
+  track: '#2a2d33',
+  chip: '#30333a',
+  tar: '#0d0e11',
+  gas: '#eceae4',
+  gasText: ASPHALT,
+  shade: 'rgba(236,234,228,0.05)',
+};
 
-export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
+export type Theme = typeof light;
 
-export const Fonts = Platform.select({
-  ios: {
-    /** iOS `UIFontDescriptorSystemDesignDefault` */
-    sans: 'system-ui',
-    /** iOS `UIFontDescriptorSystemDesignSerif` */
-    serif: 'ui-serif',
-    /** iOS `UIFontDescriptorSystemDesignRounded` */
-    rounded: 'ui-rounded',
-    /** iOS `UIFontDescriptorSystemDesignMonospaced` */
-    mono: 'ui-monospace',
-  },
-  default: {
-    sans: 'normal',
-    serif: 'serif',
-    rounded: 'normal',
-    mono: 'monospace',
-  },
-  web: {
-    sans: 'var(--font-display)',
-    serif: 'var(--font-serif)',
-    rounded: 'var(--font-rounded)',
-    mono: 'var(--font-mono)',
-  },
-});
+export function useTheme(): Theme & { dark: boolean } {
+  const dark_ = useColorScheme() === 'dark';
+  return { ...(dark_ ? dark : light), dark: dark_ };
+}
 
-export const Spacing = {
-  half: 2,
-  one: 4,
-  two: 8,
-  three: 16,
-  four: 24,
-  five: 32,
-  six: 64,
-} as const;
-
-export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
-export const MaxContentWidth = 800;
+export const F = {
+  display: 'ArchivoBlack_400Regular',
+  r: 'Archivo_400Regular',
+  m: 'Archivo_500Medium',
+  sb: 'Archivo_600SemiBold',
+  b: 'Archivo_700Bold',
+  xb: 'Archivo_800ExtraBold',
+};

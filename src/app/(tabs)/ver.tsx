@@ -1,0 +1,126 @@
+import { router } from 'expo-router';
+import { useState } from 'react';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { Button, Txt } from '@/components/ui';
+import { ASPHALT, F, useTheme, Y } from '@/constants/theme';
+import { P } from '@/data/cars';
+import { usePrefs } from '@/state/prefs';
+
+const CHECKS = [
+  'Carroçaria, pneus, travões e sinais de acidente',
+  'Motor, caixa e luzes de aviso, com leitura de erros',
+  'Test drive com olhos de mecânico',
+  'Documento Único Automóvel e registo sem penhoras',
+  'Inspeção periódica em dia e histórico de revisões',
+  'Quilómetros coerentes com o historial',
+];
+const STEPS = ['Envie o pedido com o carro e onde está.', 'Combinamos consigo o dia e a hora.', 'Vamos juntos ver o carro e dizemos-lhe o que encontrámos.'];
+
+export default function Ver() {
+  const t = useTheme();
+  const insets = useSafeAreaInsets();
+  const { st, draft, setDraft } = usePrefs();
+  const [f, setF] = useState({ nome: '', tel: '', link: '', dia: '', notas: '' });
+  const [bad, setBad] = useState<string[]>([]);
+  const [done, setDone] = useState('');
+
+  const submit = () => {
+    const miss: string[] = [];
+    if (!f.nome.trim()) miss.push('o nome');
+    if (f.tel.replace(/\D/g, '').length < 9) miss.push('um telemóvel válido');
+    if (!draft.carro.trim()) miss.push('o carro');
+    if (!draft.distrito) miss.push('o distrito');
+    setBad(miss);
+    if (miss.length) return;
+    setDone([
+      'Pedido para ver um carro',
+      `Nome: ${f.nome.trim()}`,
+      `Telemóvel: ${f.tel.trim()}`,
+      `Carro: ${draft.carro.trim()}`,
+      f.link.trim() && `Anúncio: ${f.link.trim()}`,
+      `Distrito: ${draft.distrito}`,
+      `Dia: ${f.dia.trim() || 'a combinar'}`,
+      f.notas.trim() && `Notas: ${f.notas.trim()}`,
+      `Prioridades: ${st.order.map((k) => `${P[k].l} ${Math.round(st.w[k] ?? 0)}%`).join(', ')}`,
+    ].filter(Boolean).join('\n'));
+  };
+
+  const field = (label: string, key: keyof typeof f, props: TextInputProps = {}, opt = false) => (
+    <View style={{ gap: 6 }}>
+      <Text style={[st_.label, { color: '#1b1d22' }]}>{label}{opt ? <Text style={{ fontFamily: F.r, color: '#5d6069' }}> (opcional)</Text> : null}</Text>
+      <TextInput value={f[key]} onChangeText={(v) => setF((x) => ({ ...x, [key]: v }))} placeholderTextColor="#8a8d94" style={st_.input} {...props} />
+    </View>
+  );
+
+  return (
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: t.tar }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: insets.top + 20, paddingHorizontal: 20, paddingBottom: 40 }}>
+        <Txt v="title" color={Y} style={{ fontSize: 34, lineHeight: 38 }}>Vamos ver o carro consigo</Txt>
+        <Txt color="#c9cbd0" style={{ marginTop: 12 }}>Encontrou um carro, novo ou usado? Um especialista vai consigo ao stand ou ao vendedor particular, verifica o carro e os papéis, e diz-lhe o que pensa antes de pagar.</Txt>
+
+        <Txt v="h3" color="#eceae4" style={{ marginTop: 24, marginBottom: 10 }}>O que verificamos</Txt>
+        {CHECKS.map((c) => (
+          <View key={c} style={{ flexDirection: 'row', gap: 12, marginBottom: 8 }}>
+            <Text style={{ color: Y, fontFamily: F.xb, fontSize: 16 }}>✓</Text>
+            <Txt color="#eceae4" style={{ flex: 1 }}>{c}</Txt>
+          </View>
+        ))}
+
+        <Txt v="h3" color="#eceae4" style={{ marginTop: 18, marginBottom: 10 }}>Como funciona</Txt>
+        {STEPS.map((s, i) => (
+          <View key={s} style={{ flexDirection: 'row', gap: 14, marginBottom: 10, alignItems: 'baseline' }}>
+            <Text style={{ color: Y, fontFamily: F.display, fontSize: 22, width: 18 }}>{i + 1}</Text>
+            <Txt color="#eceae4" style={{ flex: 1 }}>{s}</Txt>
+          </View>
+        ))}
+
+        <View style={st_.card}>
+          {done ? (
+            <View style={{ gap: 14 }}>
+              <Text style={{ fontFamily: F.display, fontSize: 22, color: ASPHALT }}>Pedido pronto</Text>
+              <Text style={st_.small}>Protótipo: o pedido ainda não é enviado. Este é o resumo que a equipa receberia.</Text>
+              <View style={{ backgroundColor: '#f3f2ee', borderRadius: 10, padding: 14 }}>
+                <Text style={{ fontFamily: F.r, fontSize: 15, lineHeight: 22, color: ASPHALT }}>{done}</Text>
+              </View>
+              <Button label="Partilhar pedido" kind="yellow" onPress={() => Share.share({ message: done }).catch(() => {})} />
+              <Pressable onPress={() => setDone('')} style={[st_.outline]} accessibilityRole="button">
+                <Text style={{ fontFamily: F.sb, fontSize: 16, color: ASPHALT }}>Alterar pedido</Text>
+              </Pressable>
+            </View>
+          ) : (
+            <View style={{ gap: 16 }}>
+              {field('Nome', 'nome', { autoComplete: 'name', textContentType: 'name' })}
+              {field('Telemóvel', 'tel', { keyboardType: 'phone-pad', autoComplete: 'tel', textContentType: 'telephoneNumber', placeholder: '912 345 678' })}
+              <View style={{ gap: 6 }}>
+                <Text style={[st_.label, { color: ASPHALT }]}>Que carro quer ver</Text>
+                <TextInput value={draft.carro} onChangeText={(v) => setDraft({ carro: v })} placeholder="Ex.: Toyota Yaris Hybrid de 2021" placeholderTextColor="#8a8d94" style={st_.input} />
+              </View>
+              {field('Link do anúncio', 'link', { keyboardType: 'url', autoCapitalize: 'none', placeholder: 'https://' }, true)}
+              <View style={{ gap: 6 }}>
+                <Text style={[st_.label, { color: ASPHALT }]}>Distrito</Text>
+                <Pressable onPress={() => router.push('/distrito')} accessibilityRole="button" accessibilityLabel={`Distrito: ${draft.distrito || 'escolher'}`} style={[st_.input, { justifyContent: 'center' }]}>
+                  <Text style={{ fontFamily: F.r, fontSize: 16, color: draft.distrito ? ASPHALT : '#8a8d94' }}>{draft.distrito || 'Escolher'}</Text>
+                </Pressable>
+              </View>
+              {field('Dia que prefere', 'dia', { placeholder: 'Ex.: sábado de manhã' }, true)}
+              {field('Mais alguma coisa', 'notas', { multiline: true, placeholder: 'Ex.: é um particular, só pode ao fim de semana', style: [st_.input, { minHeight: 88, textAlignVertical: 'top', paddingTop: 12 }] }, true)}
+              {bad.length ? <Text accessibilityRole="alert" style={{ fontFamily: F.sb, fontSize: 15, color: '#b71c1c' }}>Falta preencher {bad.join(', ')}.</Text> : null}
+              <Button label="Pedir para ver o carro" kind="yellow" onPress={submit} />
+              <Text style={st_.small}>Protótipo: este formulário ainda não envia o pedido.</Text>
+            </View>
+          )}
+        </View>
+      </ScrollView>
+    </KeyboardAvoidingView>
+  );
+}
+
+const st_ = StyleSheet.create({
+  card: { backgroundColor: '#fff', borderRadius: 18, padding: 20, marginTop: 22 },
+  label: { fontFamily: F.sb, fontSize: 15 },
+  input: { minHeight: 50, borderWidth: 1.5, borderColor: '#c9c7c0', borderRadius: 12, paddingHorizontal: 14, fontFamily: F.r, fontSize: 16, color: ASPHALT, backgroundColor: '#fff' },
+  small: { fontFamily: F.r, fontSize: 13, lineHeight: 18, color: '#5d6069' },
+  outline: { minHeight: 48, borderRadius: 999, borderWidth: 2, borderColor: ASPHALT, alignItems: 'center', justifyContent: 'center' },
+});
