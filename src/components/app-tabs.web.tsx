@@ -24,7 +24,7 @@ function TabButton({ children, isFocused, ...props }: TabTriggerSlotProps) {
 export default function AppTabs() {
   const t = useTheme();
   return (
-    <Tabs>
+    <Tabs style={{ flex: 1, width: '100%', maxWidth: 560, alignSelf: 'center', backgroundColor: t.bg }}>
       <TabSlot style={{ flex: 1 }} />
       <TabList style={{ flexDirection: 'row', borderTopWidth: 1, borderTopColor: t.line, backgroundColor: t.bg }}>
         {TABS.map(([name, href, label]) => (

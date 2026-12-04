@@ -23,7 +23,13 @@
     },
     "web": {
       "output": "single",
-      "favicon": "./assets/images/favicon.png"
+      "favicon": "./assets/images/favicon.png",
+      "name": "Que carro?",
+      "shortName": "Que carro?",
+      "lang": "pt-PT",
+      "themeColor": "#ffcc00",
+      "backgroundColor": "#ffffff",
+      "description": "Escolha o carro certo pelo que é importante para si."
     },
     "plugins": [
       "expo-router",
