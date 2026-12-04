@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /conta
 Disallow: /nova-palavra-passe
+Disallow: /diagnostico

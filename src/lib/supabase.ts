@@ -5,8 +5,11 @@ import { Platform } from 'react-native';
 
 // Set these in .env (local) and in Vercel → Settings → Environment Variables.
 // The anon key is public by design: the database rules in supabase/schema.sql protect the data.
-const url = process.env.EXPO_PUBLIC_SUPABASE_URL ?? '';
-const key = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? '';
+// Forgive common paste mistakes: quotes, spaces, a trailing slash or /rest/v1, a missing https://.
+const clean = (v: string | undefined) => (v ?? '').trim().replace(/^['"]|['"]$/g, '').trim();
+const rawUrl = clean(process.env.EXPO_PUBLIC_SUPABASE_URL);
+export const url = rawUrl ? (/^https?:\/\//.test(rawUrl) ? rawUrl : `https://${rawUrl}`).replace(/\/(rest|auth)\/v1.*$/, '').replace(/\/+$/, '') : '';
+export const key = clean(process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY);
 
 export const configured = !!(url && key);
 
@@ -46,5 +49,6 @@ export function ptError(e: { message?: string; status?: number; code?: string } 
   if (m.includes('password') && (m.includes('weak') || m.includes('at least'))) return 'Palavra-passe demasiado fraca. Use pelo menos 8 caracteres, com letras e números.';
   if (m.includes('rate limit') || e?.status === 429) return 'Demasiadas tentativas. Espere um minuto e tente outra vez.';
   if (m.includes('network') || m.includes('fetch')) return 'Sem ligação à internet. Verifique a ligação e tente outra vez.';
-  return 'Algo correu mal do nosso lado. Tente outra vez daqui a pouco.';
+  const detail = [e?.status, e?.code, e?.message].filter(Boolean).join(' ').slice(0, 120);
+  return `Algo correu mal do nosso lado. Tente outra vez daqui a pouco.${detail ? ` (Erro: ${detail})` : ''}`;
 }

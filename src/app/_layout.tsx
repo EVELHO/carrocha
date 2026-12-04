@@ -40,6 +40,7 @@ export default function RootLayout() {
           <Stack.Screen name="privacidade" options={{ title: 'Privacidade' }} />
           <Stack.Screen name="termos" options={{ title: 'Termos' }} />
           <Stack.Screen name="nova-palavra-passe" options={{ title: 'Nova palavra-passe' }} />
+          <Stack.Screen name="diagnostico" options={{ title: 'Diagnóstico' }} />
           <Stack.Screen name="+not-found" options={{ title: 'Página não encontrada' }} />
           <Stack.Screen
             name="distrito"
