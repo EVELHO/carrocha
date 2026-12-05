@@ -1,6 +1,7 @@
 import type { Car } from '@/data/cars';
 
-// Paid help. Prices are placeholders to test with real people before launch.
+// Paid help. `preco` is the starting price ("a partir de"): a person checks each request
+// (distance, the car, the listing) and confirms the final price before anything is booked.
 export const SERVICES = [
   {
     id: 'anuncio',
@@ -22,6 +23,7 @@ export const SERVICES = [
   },
 ] as const;
 export type ServiceId = (typeof SERVICES)[number]['id'];
+export const desde = (preco: number) => `A partir de ${preco}\u00a0€`;
 export const service = (id: string) => SERVICES.find((s) => s.id === id) ?? SERVICES[1];
 
 // Car loan simulation. Reference rate only: the real one comes from the lender's proposal.

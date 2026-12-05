@@ -1,8 +1,8 @@
 // Fill in before going live. These appear in the Privacy Policy, the Terms and the contact links.
 // `npm run check-live` lists anything still missing.
 export const BUSINESS = {
-  marca: 'Que carro?',
-  empresa: '', // legal name, e.g. "Que Carro, Lda." or your name if you trade as a sole trader
+  marca: 'Carrocha',
+  empresa: '', // legal name, e.g. "Carrocha, Lda." or your name if you trade as a sole trader
   nif: '',
   morada: '', // registered address
   email: '', // where people write to you, incl. privacy requests

@@ -5,7 +5,7 @@ export default function Privacidade() {
   return (
     <LegalPage title="Política de Privacidade" sections={[
       ['Quem trata os seus dados', [
-        `O responsável pelo tratamento dos dados pessoais recolhidos em ${B.marca} é ${fill(B.empresa)}, NIF ${fill(B.nif)}, com sede em ${fill(B.morada)}.`,
+        `O responsável pelo tratamento dos dados pessoais recolhidos na ${B.marca} é ${fill(B.empresa)}, NIF ${fill(B.nif)}, com sede em ${fill(B.morada)}.`,
         `Para qualquer questão sobre os seus dados escreva para ${fill(B.email)}.`,
       ]],
       ['Que dados recolhemos', [

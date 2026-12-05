@@ -6,7 +6,7 @@ export default function Termos() {
   return (
     <LegalPage title="Termos e Condições" sections={[
       ['Quem somos', [
-        `${B.marca} é um serviço de ${fill(B.empresa)}, NIF ${fill(B.nif)}, ${fill(B.morada)}. Contacto: ${fill(B.email)}${B.telefone ? `, ${B.telefone}` : ''}.`,
+        `A ${B.marca} é um serviço de ${fill(B.empresa)}, NIF ${fill(B.nif)}, ${fill(B.morada)}. Contacto: ${fill(B.email)}${B.telefone ? `, ${B.telefone}` : ''}.`,
       ]],
       ['A informação sobre carros', [
         'As notas, os preços e os conselhos são estimativas nossas, feitas com cuidado, para o ajudar a comparar. Não são uma avaliação de um carro em concreto nem substituem ver o carro. Os preços variam com o estado, os quilómetros e o vendedor.',
@@ -15,8 +15,8 @@ export default function Termos() {
         'A conta é gratuita. É responsável por manter a palavra-passe segura. Pode apagá-la a qualquer momento em A minha conta.',
       ]],
       ['Serviços pagos', [
-        `Preços, com IVA incluído: ${SERVICES.map((s) => `${s.nome}, ${s.preco} €`).join('; ')}.`,
-        'Fazer o pedido não o obriga a pagar. Ligamos-lhe para confirmar o dia e só depois pedimos o pagamento.',
+        `Preços de partida, com IVA incluído: ${SERVICES.map((s) => `${s.nome}, a partir de ${s.preco} €`).join('; ')}.`,
+        'O preço final depende do carro, do local e do que for preciso ver. Depois de recebermos o pedido, uma pessoa da nossa equipa confirma consigo o preço final e o dia. Fazer o pedido não o obriga a nada: só paga se aceitar o preço final.',
         'Pode cancelar sem custos até 24 horas antes da hora marcada. Tem também 14 dias para desistir de um contrato feito à distância; se pedir que o serviço seja feito antes, paga apenas a parte já prestada.',
         'O nosso relatório reflete o que é possível ver no dia sem desmontar o carro. Não garantimos que o carro não tenha avarias escondidas, nem respondemos pelo negócio entre si e o vendedor.',
       ]],

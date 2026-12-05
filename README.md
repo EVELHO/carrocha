@@ -1,4 +1,4 @@
-# Que carro?
+# Carrocha
 
 Web app (and iOS/Android app) that helps people in Portugal choose a car by what matters to them, then pay for a specialist to go and see it with them. Built with Expo (SDK 58), Expo Router and Supabase; the web version is hosted on Vercel.
 
@@ -18,8 +18,8 @@ Run `npm run check-live` at any time to see what is still missing. Vercel prints
    - Site URL: your address, for example `https://carrocha.vercel.app`
    - Redirect URLs: add `https://carrocha.vercel.app/**` (and your own domain later)
 4. **Authentication → Emails**
-   - Paste `supabase/emails/confirmar.html` into *Confirm signup* (subject: `Confirme a sua conta Que carro?`).
-   - Paste `supabase/emails/recuperar.html` into *Reset password* (subject: `Nova palavra-passe Que carro?`).
+   - Paste `supabase/emails/confirmar.html` into *Confirm signup* (subject: `Confirme a sua conta Carrocha`).
+   - Paste `supabase/emails/recuperar.html` into *Reset password* (subject: `Nova palavra-passe Carrocha`).
    - **SMTP settings:** turn on a custom SMTP sender (for example Resend or Brevo, both have free plans). Supabase's built-in sender only sends a few emails per hour and is meant for testing.
 5. **Project Settings → API**: copy the *Project URL* and the *anon public* key.
 
@@ -30,7 +30,7 @@ Run `npm run check-live` at any time to see what is still missing. Vercel prints
    - `EXPO_PUBLIC_SUPABASE_ANON_KEY` = the anon public key (safe to expose: the database rules protect the data)
    - `EXPO_PUBLIC_SITE_URL` = your address, for example `https://carrocha.vercel.app` (used in link previews)
 2. **Deployments → Redeploy**.
-3. Optional: **Settings → Domains** to add your own domain (e.g. quecarro.pt). Then update the Supabase Site URL and Redirect URLs, and `EXPO_PUBLIC_SITE_URL`.
+3. Optional: **Settings → Domains** to add your own domain (e.g. carrocha.pt). Then update the Supabase Site URL and Redirect URLs, and `EXPO_PUBLIC_SITE_URL`.
 
 ### 3. Business details (legal pages)
 

@@ -1,4 +1,4 @@
--- Que carro? database. Run in Supabase → SQL Editor (safe to run again).
+-- Carrocha database. Run in Supabase → SQL Editor (safe to run again).
 -- Rules: people can only read and change their own saved cars.
 -- Requests (service and loan) can be sent by anyone, but nobody can read them through the app:
 -- your team reads them in Supabase → Table Editor.

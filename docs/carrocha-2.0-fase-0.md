@@ -249,7 +249,15 @@ Each phase gets its own detailed plan (writing-plans format), runs on staging, s
 8. **Name.** The app, store IDs, emails and legal pages say "Que carro?"; the repo and your brief say "Carrocha". Pick one before Phase 1, because store identifiers are hard to change later.
 9. **No tests today.** Phase 1a adds them first, so later phases don't break the quiz, saved cars or Ver carro.
 
-## Decisions I need from you
+## Decisions
+
+Answered on 5 December 2026:
+- Name: **Carrocha** (applied: app name, store IDs `pt.carrocha.app`, page title, share image, emails, legal pages).
+- Navigation: option B (4 tabs, Seguros inside Garagem), my recommendation.
+- Garage car list: catalogue plus free make/model entry.
+- Ver carro prices: shown as starting prices ("a partir de"); a person confirms the final price before booking (applied).
+
+Still open:
 
 1. Name: Carrocha or Que carro?
 2. Navigation: option B (4 tabs, Seguros inside Garagem) or option A (5 tabs).

@@ -7,7 +7,7 @@ import { Button, Note, ScoreBars, Txt, tick } from '@/components/ui';
 import { BUSINESS } from '@/constants/business';
 import { F, useTheme, Y } from '@/constants/theme';
 import { byId, note, priceLine, score, strengths, type Car } from '@/data/cars';
-import { DOWN, SERVICES, TERMS, euros, monthly, refPrice } from '@/data/money';
+import { DOWN, SERVICES, TERMS, desde, euros, monthly, refPrice } from '@/data/money';
 import { useAccount } from '@/state/account';
 import { usePrefs } from '@/state/prefs';
 
@@ -72,7 +72,7 @@ export default function CarSheet() {
 
       <View style={[sx.help, { borderColor: t.line }]}>
         <Txt v="h3">Quer vê-lo antes de comprar?</Txt>
-        <Txt color={t.soft} style={{ marginTop: 4, marginBottom: 14 }}>Um especialista vai consigo, faz o test drive e confirma os papéis. {SERVICES[1].preco} €.</Txt>
+        <Txt color={t.soft} style={{ marginTop: 4, marginBottom: 14 }}>Um especialista vai consigo, faz o test drive e confirma os papéis. {desde(SERVICES[1].preco)}, preço final confirmado antes de marcar.</Txt>
         <Button label="Ver este carro com um especialista" kind={user ? 'solid' : 'yellow'} onPress={book} />
       </View>
     </ScrollView>

@@ -9,7 +9,7 @@ import { supabase, ptError } from '@/lib/supabase';
 import { useAccount } from '@/state/account';
 import { ASPHALT, F, useTheme, Y } from '@/constants/theme';
 import { P } from '@/data/cars';
-import { SERVICES, service } from '@/data/money';
+import { SERVICES, desde, service } from '@/data/money';
 import { usePrefs } from '@/state/prefs';
 
 const CHECKS = [
@@ -20,7 +20,7 @@ const CHECKS = [
   'Inspeção periódica em dia e histórico de revisões',
   'Quilómetros coerentes com o historial',
 ];
-const STEPS = ['Escolha o tipo de ajuda e diga-nos que carro é.', 'Ligamos-lhe para combinar. Só paga depois de confirmarmos o dia.', 'Vemos o carro e entregamos-lhe um relatório com o que encontrámos.'];
+const STEPS = ['Escolha o tipo de ajuda e diga-nos que carro é.', 'Vemos o seu pedido e ligamos-lhe com o preço final. Só marcamos se aceitar.', 'Vemos o carro e entregamos-lhe um relatório com o que encontrámos.'];
 
 export default function Ver() {
   const t = useTheme();
@@ -58,7 +58,7 @@ export default function Ver() {
     if (error) { setSendErr(ptError(error)); return; }
     tick();
     setDone([
-      `Pedido: ${sv.nome} (${sv.preco} €)`,
+      `Pedido: ${sv.nome} (${desde(sv.preco).toLowerCase()}, preço final a confirmar)`,
       `Nome: ${f.nome.trim()}`,
       `Telemóvel: ${f.tel.trim()}`,
       `Carro: ${draft.carro.trim()}`,
@@ -111,7 +111,10 @@ export default function Ver() {
                   <Text style={[st_.svcName, on && { color: ASPHALT }]}>{s.nome}</Text>
                   <Text style={[st_.svcDesc, on && { color: '#3d3510' }]}>{s.desc}</Text>
                 </View>
-                <Text style={[st_.svcPrice, on && { color: ASPHALT }]}>{s.preco} €</Text>
+                <View style={{ alignItems: 'flex-end' }}>
+                  <Text style={[st_.svcFrom, on && { color: '#3d3510' }]}>a partir de</Text>
+                  <Text style={[st_.svcPrice, on && { color: ASPHALT }]}>{s.preco}{'\u00a0'}€</Text>
+                </View>
               </Pressable>
             );
           })}
@@ -121,7 +124,7 @@ export default function Ver() {
           {done ? (
             <View style={{ gap: 14 }}>
               <Text style={{ fontFamily: F.display, fontSize: 22, color: ASPHALT }} accessibilityRole="header">Pedido enviado</Text>
-              <Text style={{ fontFamily: F.r, fontSize: 16, lineHeight: 23, color: ASPHALT }}>Ligamos-lhe nas próximas 24 horas úteis para combinar. Este é o resumo do seu pedido:</Text>
+              <Text style={{ fontFamily: F.r, fontSize: 16, lineHeight: 23, color: ASPHALT }}>Ligamos-lhe nas próximas 24 horas úteis com o preço final. Só marcamos se aceitar. Este é o resumo do seu pedido:</Text>
               <View style={{ backgroundColor: '#f3f2ee', borderRadius: 10, padding: 14 }}>
                 <Text style={{ fontFamily: F.r, fontSize: 15, lineHeight: 22, color: ASPHALT }}>{done}</Text>
               </View>
@@ -152,8 +155,8 @@ export default function Ver() {
                 <Text style={st_.small}>Aceito que usem estes dados para me contactarem sobre este pedido, como explica a Política de Privacidade.</Text>
               </Check>
               {sendErr ? <Text accessibilityRole="alert" style={{ fontFamily: F.sb, fontSize: 15, color: '#b71c1c' }}>{sendErr}</Text> : null}
-              <Button label={busy ? 'A enviar…' : `Fazer o pedido (${sv.preco} €)`} kind="yellow" onPress={submit} />
-              <Text style={st_.small}>Não paga nada agora. Pagamento por MB WAY depois de confirmarmos consigo.</Text>
+              <Button label={busy ? 'A enviar…' : 'Pedir preço final'} kind="yellow" onPress={submit} />
+              <Text style={st_.small}>{desde(sv.preco)}. Uma pessoa da nossa equipa vê o seu pedido e liga-lhe com o preço final. Não paga nada agora: só paga, por MB WAY, se aceitar.</Text>
             </View>
           )}
         </View>
@@ -170,6 +173,7 @@ const st_ = StyleSheet.create({
   radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: ASPHALT },
   svcName: { fontFamily: F.b, fontSize: 16, color: '#fff' },
   svcDesc: { fontFamily: F.r, fontSize: 14, lineHeight: 19, color: '#b9bbc0', marginTop: 3 },
+  svcFrom: { fontFamily: F.r, fontSize: 12, color: '#b9bbc0' },
   svcPrice: { fontFamily: F.display, fontSize: 20, color: Y },
   card: { backgroundColor: '#fff', borderRadius: 18, padding: 20, marginTop: 22 },
   label: { fontFamily: F.sb, fontSize: 15 },

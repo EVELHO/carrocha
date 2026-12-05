@@ -52,7 +52,7 @@ export function GuestFlow() {
           <Pressable onPress={() => go(step - 1)} accessibilityRole="button" hitSlop={8} style={st_.topBtn}>
             <Text style={st_.topText}>Voltar</Text>
           </Pressable>
-        ) : <Text style={[st_.topText, { fontFamily: F.display }]}>Que carro?</Text>}
+        ) : <Text style={[st_.topText, { fontFamily: F.display }]}>Carrocha</Text>}
         <Pressable onPress={() => router.push({ pathname: '/conta', params: { modo: 'entrar' } })} accessibilityRole="button" hitSlop={8} style={st_.topBtn}>
           <Text style={st_.topText}>Entrar</Text>
         </Pressable>
@@ -154,7 +154,7 @@ function Result({ onRestart, onBudget }: { onRestart: () => void; onBudget: () =
     <ScrollView style={{ backgroundColor: t.bg }} contentContainerStyle={{ paddingBottom: 40 }}>
       <View style={{ backgroundColor: Y, paddingTop: insets.top + 14, paddingHorizontal: 20, paddingBottom: 26 }}>
         <View style={st_.top}>
-          <Text style={[st_.topText, { fontFamily: F.display }]}>Que carro?</Text>
+          <Text style={[st_.topText, { fontFamily: F.display }]}>Carrocha</Text>
           <Pressable onPress={() => router.push({ pathname: '/conta', params: { modo: 'entrar' } })} accessibilityRole="button" hitSlop={8} style={st_.topBtn}>
             <Text style={st_.topText}>Entrar</Text>
           </Pressable>
@@ -190,7 +190,7 @@ function Result({ onRestart, onBudget }: { onRestart: () => void; onBudget: () =
 
         <Pressable onPress={() => router.navigate('/ver')} accessibilityRole="button" style={({ pressed }) => [st_.help, { borderColor: t.ink, opacity: pressed ? 0.7 : 1 }]}>
           <Txt v="h3">Encontrou um à venda?</Txt>
-          <Txt color={t.soft} style={{ marginTop: 4 }}>Um especialista vai consigo vê-lo antes de pagar. A partir de {SERVICES[0].preco} €.</Txt>
+          <Txt color={t.soft} style={{ marginTop: 4 }}>Um especialista vai consigo vê-lo antes de pagar. A partir de {SERVICES[0].preco}{'\u00a0'}€, com preço final confirmado antes de marcar.</Txt>
           <Txt v="label" style={{ marginTop: 10, textDecorationLine: 'underline' }}>Ver os serviços</Txt>
         </Pressable>
 

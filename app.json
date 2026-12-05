@@ -1,14 +1,14 @@
 {
   "expo": {
-    "name": "Que carro?",
-    "slug": "que-carro",
+    "name": "Carrocha",
+    "slug": "carrocha",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "quecarro",
+    "scheme": "carrocha",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "bundleIdentifier": "pt.quecarro.app"
+      "bundleIdentifier": "pt.carrocha.app"
     },
     "android": {
       "adaptiveIcon": {
@@ -18,13 +18,13 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "pt.quecarro.app"
+      "package": "pt.carrocha.app"
     },
     "web": {
       "output": "single",
       "favicon": "./assets/images/favicon.png",
-      "name": "Que carro?",
-      "shortName": "Que carro?",
+      "name": "Carrocha",
+      "shortName": "Carrocha",
       "lang": "pt-PT",
       "themeColor": "#ffcc00",
       "backgroundColor": "#ffffff",
